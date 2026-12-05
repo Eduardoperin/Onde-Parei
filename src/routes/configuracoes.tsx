@@ -5,11 +5,13 @@ import {
   Compass,
   Database,
   HardDrive,
+  LogOut,
   MapPin,
   Monitor,
   Moon,
   Sun,
   Trash2,
+  User,
 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/app/PageHeader";
@@ -26,6 +28,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { useAuth } from "@/lib/auth";
+import { logout } from "@/lib/session";
 import {
   clearAllData,
   clearHistory,
@@ -89,6 +93,7 @@ const PERM_LABEL: Record<PermState, string> = {
 function SettingsPage() {
   const hydrated = useHydrated();
   const state = useParkingState();
+  const { user } = useAuth();
   const { settings, history, active } = state;
   const [usage, setUsage] = useState<StorageUsage | null>(null);
   const [estimate, setEstimate] = useState<{ usage: number; quota: number } | null>(null);
@@ -184,6 +189,27 @@ function SettingsPage() {
   return (
     <div className="animate-rise space-y-4">
       <PageHeader eyebrow="Painel" title="Ajustes" />
+
+      <Card icon={<User />} title="Conta">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate font-semibold">{hydrated && user ? user.name : "—"}</p>
+            <p className="truncate text-xs text-muted-foreground">
+              {hydrated && user ? user.email : ""}
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            size="touch"
+            onClick={() => {
+              logout();
+              toast.success("Você saiu da conta");
+            }}
+          >
+            <LogOut /> Sair
+          </Button>
+        </div>
+      </Card>
 
       <Card icon={<Sun />} title="Aparência">
         <div className="grid grid-cols-3 gap-1 rounded-2xl bg-surface p-1">
@@ -292,7 +318,7 @@ function SettingsPage() {
       </Card>
 
       <p className="pb-2 text-center text-xs text-muted-foreground">
-        Onde Parei? · v1.0 · seus dados ficam apenas neste aparelho
+        Onde Parei? · v1.0 · suas vagas ficam salvas na sua conta
       </p>
     </div>
   );

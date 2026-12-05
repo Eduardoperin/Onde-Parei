@@ -1,5 +1,6 @@
+import { clearSession, getToken, type AuthUser } from "./auth";
+
 const API_URL = (import.meta.env.VITE_API_URL as string | undefined) || "http://localhost:3001";
-const API_KEY = (import.meta.env.VITE_API_KEY as string | undefined) || "onde-parei-chave-123";
 
 export interface ApiSpot {
   id: number;
@@ -20,15 +21,26 @@ export interface SpotsResponse {
   all: ApiSpot[];
 }
 
+export interface AuthResponse {
+  token: string;
+  user: AuthUser;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getToken();
   const res = await fetch(`${API_URL}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
-      "x-api-key": API_KEY,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init?.headers ?? {}),
     },
   });
+
+  // Token vencido ou inválido: encerra a sessão para o app voltar ao login.
+  if (res.status === 401 && token) {
+    clearSession();
+  }
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
@@ -70,5 +82,19 @@ export function completeSpot(id: number) {
 export function deleteSpot(id: number) {
   return request<void>(`/api/spots/${id}`, {
     method: "DELETE",
+  });
+}
+
+export function registerRequest(payload: { name: string; email: string; password: string }) {
+  return request<AuthResponse>("/api/auth/register", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function loginRequest(payload: { email: string; password: string }) {
+  return request<AuthResponse>("/api/auth/login", {
+    method: "POST",
+    body: JSON.stringify(payload),
   });
 }

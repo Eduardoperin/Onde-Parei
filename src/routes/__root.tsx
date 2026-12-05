@@ -3,7 +3,10 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
+  useHydrated,
+  useNavigate,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -14,6 +17,7 @@ import appCss from "../styles.css?url";
 import { BottomNav } from "@/components/app/BottomNav";
 import { THEME_BOOT_SCRIPT, ThemeSync } from "@/components/app/ThemeSync";
 import { Toaster } from "@/components/ui/sonner";
+import { useAuth } from "@/lib/auth";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -137,15 +141,31 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const hydrated = useHydrated();
+  const { token } = useAuth();
+  const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isLogin = pathname === "/login";
+  const loggedIn = hydrated && !!token;
+
+  // Guarda de rotas: sem login só existe /login; com login, /login volta para o início.
+  useEffect(() => {
+    if (!hydrated) return;
+    if (!token && !isLogin) void navigate({ to: "/login", replace: true });
+    if (token && isLogin) void navigate({ to: "/", replace: true });
+  }, [hydrated, token, isLogin, navigate]);
+
+  // Só mostra as telas do app depois de saber que há sessão (evita piscar conteúdo antes do redirect).
+  const showPage = isLogin ? !loggedIn : loggedIn;
 
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeSync />
       <main className="mx-auto min-h-dvh w-full max-w-md overflow-x-clip px-4 pb-32">
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <Outlet />
+        {showPage ? <Outlet /> : null}
       </main>
-      <BottomNav />
+      {loggedIn && !isLogin && <BottomNav />}
       <Toaster position="top-center" richColors />
     </QueryClientProvider>
   );

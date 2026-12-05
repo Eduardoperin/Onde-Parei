@@ -35,10 +35,29 @@ export function all(sql, params = []) {
   });
 }
 
+/**
+ * Modelo relacional:
+ *   users (1) ──< parking_spots (N)
+ * Cada vaga pertence a um usuário (user_id, chave estrangeira com ON DELETE CASCADE).
+ */
 export async function initDb() {
+  // SQLite só respeita chaves estrangeiras se isto estiver ligado em cada conexão.
+  await run("PRAGMA foreign_keys = ON");
+
+  await run(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )
+  `);
+
   await run(`
     CREATE TABLE IF NOT EXISTS parking_spots (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
       lat REAL NOT NULL,
       lng REAL NOT NULL,
       accuracy REAL,
@@ -51,8 +70,15 @@ export async function initDb() {
     )
   `);
 
+  // Migração: bancos criados antes da autenticação não têm a coluna user_id.
+  const columns = await all("PRAGMA table_info(parking_spots)");
+  if (!columns.some((c) => c.name === "user_id")) {
+    await run("ALTER TABLE parking_spots ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE CASCADE");
+  }
+
+  await run("DROP INDEX IF EXISTS idx_parking_spots_status_created");
   await run(`
-    CREATE INDEX IF NOT EXISTS idx_parking_spots_status_created
-    ON parking_spots (status, created_at DESC)
+    CREATE INDEX IF NOT EXISTS idx_parking_spots_user_status_created
+    ON parking_spots (user_id, status, created_at DESC)
   `);
 }

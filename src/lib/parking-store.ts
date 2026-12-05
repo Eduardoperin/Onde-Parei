@@ -6,6 +6,7 @@ import {
   fetchSpots,
   type ApiSpot,
 } from "./api";
+import { getToken, onSessionCleared } from "./auth";
 import type { Coords } from "./geo";
 
 /**
@@ -128,6 +129,7 @@ function setState(updater: (prev: AppState) => AppState) {
 /** Pulls the latest active spot and history from the backend database. */
 export async function syncFromApi(): Promise<void> {
   if (typeof window === "undefined") return;
+  if (!getToken()) return; // sem login não há o que buscar
   try {
     const data = await fetchSpots();
     const active = data.active ? mapApiSpot(data.active) : null;
@@ -279,6 +281,18 @@ export function clearAllData() {
     }
   }
 }
+
+/**
+ * Ao sair da conta, apaga só os dados locais (vagas e histórico) e mantém as preferências.
+ * Não chama a API: os dados continuam na conta do usuário.
+ */
+export function resetLocalData() {
+  setState((prev) => ({ ...DEFAULT_STATE, settings: prev.settings }));
+}
+
+onSessionCleared(() => {
+  if (typeof window !== "undefined") resetLocalData();
+});
 
 export function updateSettings(patch: Partial<Settings>) {
   setState((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } }));

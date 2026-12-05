@@ -6,7 +6,7 @@ services:
       - "3001:3001"
     environment:
       - PORT=3001
-      - API_KEY=onde-parei-chave-123
+      - JWT_SECRET=${JWT_SECRET:-segredo-de-desenvolvimento-troque-em-producao}
       - DB_PATH=/app/data/onde_parei.sqlite
     volumes:
       - onde_parei_data:/app/data
@@ -17,7 +17,6 @@ services:
       context: .
       args:
         VITE_API_URL: http://localhost:3001
-        VITE_API_KEY: onde-parei-chave-123
     ports:
       - "8080:8080"
     depends_on:

@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
 import { Route as HistoricoRouteImport } from './routes/historico'
 import { Route as LocalizarRouteImport } from './routes/localizar'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegistrarRouteImport } from './routes/registrar'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +36,11 @@ const LocalizarRoute = LocalizarRouteImport.update({
   path: '/localizar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RegistrarRoute = RegistrarRouteImport.update({
   id: '/registrar',
   path: '/registrar',
@@ -46,6 +52,7 @@ export interface FileRoutesByFullPath {
   '/configuracoes': typeof ConfiguracoesRoute
   '/historico': typeof HistoricoRoute
   '/localizar': typeof LocalizarRoute
+  '/login': typeof LoginRoute
   '/registrar': typeof RegistrarRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/configuracoes': typeof ConfiguracoesRoute
   '/historico': typeof HistoricoRoute
   '/localizar': typeof LocalizarRoute
+  '/login': typeof LoginRoute
   '/registrar': typeof RegistrarRoute
 }
 export interface FileRoutesById {
@@ -61,19 +69,33 @@ export interface FileRoutesById {
   '/configuracoes': typeof ConfiguracoesRoute
   '/historico': typeof HistoricoRoute
   '/localizar': typeof LocalizarRoute
+  '/login': typeof LoginRoute
   '/registrar': typeof RegistrarRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/configuracoes' | '/historico' | '/localizar' | '/registrar'
+  fullPaths:
+    | '/'
+    | '/configuracoes'
+    | '/historico'
+    | '/localizar'
+    | '/login'
+    | '/registrar'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/configuracoes' | '/historico' | '/localizar' | '/registrar'
+  to:
+    | '/'
+    | '/configuracoes'
+    | '/historico'
+    | '/localizar'
+    | '/login'
+    | '/registrar'
   id:
     | '__root__'
     | '/'
     | '/configuracoes'
     | '/historico'
     | '/localizar'
+    | '/login'
     | '/registrar'
   fileRoutesById: FileRoutesById
 }
@@ -82,6 +104,7 @@ export interface RootRouteChildren {
   ConfiguracoesRoute: typeof ConfiguracoesRoute
   HistoricoRoute: typeof HistoricoRoute
   LocalizarRoute: typeof LocalizarRoute
+  LoginRoute: typeof LoginRoute
   RegistrarRoute: typeof RegistrarRoute
 }
 
@@ -115,6 +138,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocalizarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/registrar': {
       id: '/registrar'
       path: '/registrar'
@@ -130,6 +160,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConfiguracoesRoute: ConfiguracoesRoute,
   HistoricoRoute: HistoricoRoute,
   LocalizarRoute: LocalizarRoute,
+  LoginRoute: LoginRoute,
   RegistrarRoute: RegistrarRoute,
 }
 export const routeTree = rootRouteImport

@@ -6,9 +6,7 @@ COPY package*.json ./
 RUN npm install
 
 ARG VITE_API_URL=http://localhost:3001
-ARG VITE_API_KEY=onde-parei-chave-123
 ENV VITE_API_URL=$VITE_API_URL
-ENV VITE_API_KEY=$VITE_API_KEY
 ENV NITRO_PRESET=node-server
 
 COPY . .
